@@ -1,0 +1,4836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vectanova LLC | Enterprise AI Solutions & Local Model Integration</title>
+    <meta name="description" content="Vectanova LLC specializes in implementing AI solutions with focus on local, air-gapped models. Custom frameworks, agent coordination, and PascalGPT for enterprise AI.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --bg-card: rgba(26, 26, 37, 0.6);
+            --text-primary: #f0f0f5;
+            --text-secondary: #a0a0b0;
+            --text-muted: #6a6a7a;
+            --accent-cyan: #00d4ff;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --gradient-main: linear-gradient(135deg, #00d4ff 0%, #8b5cf6 50%, #00d4ff 100%);
+            --gradient-card: linear-gradient(180deg, rgba(0, 212, 255, 0.05) 0%, transparent 100%);
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-accent: rgba(0, 212, 255, 0.3);
+            --shadow-glow: 0 0 60px rgba(0, 212, 255, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Neural Network Background Animation */
+        .neural-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .neural-bg canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav.scrolled {
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--gradient-main);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--bg-primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background: var(--bg-primary);
+            border-radius: 6px;
+        }
+
+        .logo-icon span {
+            position: relative;
+            z-index: 1;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-cyan);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            background: var(--gradient-main);
+            color: var(--bg-primary) !important;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+        }
+
+        .nav-cta::after {
+            display: none !important;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 8rem 2rem 4rem;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150%;
+            height: 100%;
+            background: radial-gradient(ellipse at center top, rgba(0, 212, 255, 0.12) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .hero-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-content {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--border-accent);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 .gradient-text {
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            max-width: 540px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--gradient-main);
+            color: var(--bg-primary);
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .hero-visual {
+            position: relative;
+            height: 500px;
+            animation: fadeInUp 0.8s ease-out 0.2s backwards;
+        }
+
+        .hero-graphic {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-core {
+            width: 300px;
+            height: 300px;
+            position: relative;
+        }
+
+        .ai-core::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--accent-cyan);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+
+        .ai-core::after {
+            content: '';
+            position: absolute;
+            inset: 30px;
+            border: 1px solid var(--accent-purple);
+            border-radius: 50%;
+            animation: rotate 15s linear infinite reverse;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .ai-core-inner {
+            position: absolute;
+            inset: 60px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-core-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            color: var(--accent-cyan);
+            text-align: center;
+        }
+
+        .orbit-node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--accent-cyan);
+        }
+
+        .orbit-node:nth-child(1) { top: 0; left: 50%; transform: translateX(-50%); }
+        .orbit-node:nth-child(2) { bottom: 0; left: 50%; transform: translateX(-50%); }
+        .orbit-node:nth-child(3) { left: 0; top: 50%; transform: translateY(-50%); }
+        .orbit-node:nth-child(4) { right: 0; top: 50%; transform: translateY(-50%); }
+
+        .floating-cards {
+            position: absolute;
+            inset: 0;
+        }
+
+        .float-card {
+            position: absolute;
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .float-card:nth-child(1) {
+            top: 10%;
+            right: 0;
+            animation-delay: 0s;
+        }
+
+        .float-card:nth-child(2) {
+            bottom: 20%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .float-card:nth-child(3) {
+            bottom: 30%;
+            left: 0;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .float-card-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            color: var(--accent-cyan);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 3rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Section Styles */
+        section {
+            padding: 6rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 4rem;
+        }
+
+        .section-tag {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+        }
+
+        .section-description {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+        }
+
+        /* What We Do Section */
+        .what-we-do {
+            background: var(--bg-primary);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .service-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-main);
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+
+        .service-card:hover {
+            border-color: var(--border-accent);
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .service-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .service-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Cloud vs Local Section */
+        .comparison-section {
+            background: var(--bg-secondary);
+        }
+
+        .comparison-intro {
+            max-width: 900px;
+            margin: 0 auto 4rem;
+            text-align: center;
+        }
+
+        .comparison-intro p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .comparison-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 3rem;
+            position: relative;
+        }
+
+        .comparison-card.local {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.1);
+        }
+
+        .comparison-card.cloud {
+            border-color: var(--accent-purple);
+        }
+
+        .comparison-badge {
+            position: absolute;
+            top: -12px;
+            left: 2rem;
+            background: var(--bg-secondary);
+            padding: 0.25rem 1rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .comparison-card.local .comparison-badge {
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+        }
+
+        .comparison-card.cloud .comparison-badge {
+            color: var(--accent-purple);
+            border: 1px solid var(--accent-purple);
+        }
+
+        .comparison-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .comparison-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+        }
+
+        .comparison-card.local .comparison-icon {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .comparison-card.cloud .comparison-icon {
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .comparison-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .comparison-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .pros-cons {
+            margin-bottom: 2rem;
+        }
+
+        .pros-cons h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pros-cons.pros h4 {
+            color: var(--accent-green);
+        }
+
+        .pros-cons.cons h4 {
+            color: var(--accent-orange);
+        }
+
+        .pros-cons ul {
+            list-style: none;
+        }
+
+        .pros-cons li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .pros-cons li:last-child {
+            border-bottom: none;
+        }
+
+        .pros-cons li::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-top: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .pros-cons.pros li::before {
+            background: var(--accent-green);
+        }
+
+        .pros-cons.cons li::before {
+            background: var(--accent-orange);
+        }
+
+        .comparison-summary {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+        }
+
+        .comparison-summary h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .comparison-summary p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Frameworks Section */
+        .frameworks-section {
+            background: var(--bg-primary);
+        }
+
+        .framework-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .framework-tab {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .framework-tab:hover,
+        .framework-tab.active {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .framework-content {
+            display: none;
+        }
+
+        .framework-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .framework-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .framework-info h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .framework-info .subtitle {
+            color: var(--accent-cyan);
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .framework-info p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .feature-list li {
+            padding: 0.75rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .feature-list li::before {
+            content: '→';
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        .framework-visual {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .code-block {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+        }
+
+        .code-block .comment {
+            color: var(--text-muted);
+        }
+
+        .code-block .keyword {
+            color: var(--accent-purple);
+        }
+
+        .code-block .function {
+            color: var(--accent-cyan);
+        }
+
+        .code-block .string {
+            color: var(--accent-green);
+        }
+
+        .code-block .number {
+            color: var(--accent-orange);
+        }
+
+        /* Framework Diagrams */
+        .framework-diagram {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+        }
+
+        .diagram-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .diagram-header .diagram-icon {
+            font-size: 1.5rem;
+        }
+
+        .diagram-header h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .diagram-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .diagram-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--accent-cyan);
+        }
+
+        .step-number {
+            width: 28px;
+            height: 28px;
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        .step-content strong {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .step-content p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .diagram-arrow {
+            text-align: center;
+            color: var(--accent-cyan);
+            font-size: 1.25rem;
+        }
+
+        /* Cycle Diagram */
+        .diagram-cycle {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .cycle-item {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-sm);
+        }
+
+        .cycle-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .cycle-item strong {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .cycle-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .cycle-arrow {
+            color: var(--accent-cyan);
+            font-size: 1.25rem;
+        }
+
+        .diagram-features {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .feature-badge {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--border-accent);
+            color: var(--accent-cyan);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Prompt Stack */
+        .prompt-stack {
+            margin-bottom: 1.5rem;
+        }
+
+        .stack-layer {
+            background: var(--bg-tertiary);
+            padding: 1rem 1.25rem;
+            border-left: 3px solid var(--accent-purple);
+            margin-bottom: 2px;
+        }
+
+        .stack-layer.top {
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+        }
+
+        .stack-layer.bottom {
+            border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+            border-left-color: var(--accent-cyan);
+        }
+
+        .stack-layer strong {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .stack-layer p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .diagram-result {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .result-arrow {
+            font-size: 1.5rem;
+            color: var(--accent-green);
+        }
+
+        .result-box {
+            flex: 1;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--accent-green);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .result-box strong {
+            color: var(--accent-green);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .result-box p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* RAG Flow */
+        .rag-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .rag-section {
+            background: var(--bg-tertiary);
+            padding: 1.25rem;
+            border-radius: var(--radius-sm);
+            text-align: center;
+        }
+
+        .rag-section.highlight {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--border-accent);
+        }
+
+        .rag-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .rag-section p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .rag-items {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .rag-item {
+            background: var(--bg-secondary);
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .rag-arrow {
+            text-align: center;
+            color: var(--accent-cyan);
+            font-size: 1.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .diagram-cycle {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+            
+            .cycle-arrow {
+                transform: rotate(90deg);
+            }
+        }
+
+        /* Agent Architecture Section */
+        .agents-section {
+            background: var(--bg-secondary);
+        }
+
+        /* Capabilities Section */
+        .capabilities-section {
+            background: var(--bg-primary);
+        }
+
+        .capabilities-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .capability-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+
+        .capability-card:hover {
+            border-color: var(--border-accent);
+        }
+
+        .capability-card.large {
+            grid-column: span 3;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 2rem;
+        }
+
+        .capability-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .capability-card.large .capability-icon {
+            font-size: 2.5rem;
+        }
+
+        .capability-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .capability-intro {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .capability-list {
+            list-style: none;
+            columns: 2;
+            column-gap: 2rem;
+        }
+
+        .capability-card:not(.large) .capability-list {
+            columns: 1;
+        }
+
+        .capability-list li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            break-inside: avoid;
+        }
+
+        .capability-list li strong {
+            color: var(--text-primary);
+        }
+
+        .capabilities-note {
+            margin-top: 3rem;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid var(--border-accent);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
+
+        .note-icon {
+            font-size: 2rem;
+        }
+
+        .note-content h4 {
+            margin-bottom: 0.5rem;
+            color: var(--accent-cyan);
+        }
+
+        .note-content p {
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Workflows Section */
+        .workflows-section {
+            background: var(--bg-secondary);
+        }
+
+        .workflow-showcase {
+            margin-bottom: 4rem;
+        }
+
+        .workflow-intro {
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            text-align: center;
+        }
+
+        .workflow-intro h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .workflow-intro p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .workflow-examples h3 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .workflow-example {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .workflow-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .workflow-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            opacity: 0.5;
+        }
+
+        .workflow-header h4 {
+            font-size: 1.35rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .workflow-industry {
+            color: var(--accent-purple);
+            font-size: 0.9rem;
+        }
+
+        .workflow-steps {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .workflow-step {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            min-width: 160px;
+            flex-shrink: 0;
+        }
+
+        .step-label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .workflow-step p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .workflow-connector {
+            width: 30px;
+            height: 2px;
+            background: var(--accent-cyan);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .workflow-connector::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -4px;
+            border: 5px solid transparent;
+            border-left-color: var(--accent-cyan);
+        }
+
+        .workflow-result {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--accent-green);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .workflow-result strong {
+            color: var(--accent-green);
+        }
+
+        .workflow-features h3 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .workflow-features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .workflow-feature {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .wf-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .workflow-feature h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .workflow-feature p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Agents Section Expanded */
+        .agents-intro {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 4rem;
+            align-items: center;
+        }
+
+        .agents-intro-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .agents-intro-content p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .agents-intro-content em {
+            color: var(--accent-cyan);
+            font-style: normal;
+            font-weight: 600;
+        }
+
+        .agents-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .comparison-col {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+        }
+
+        .comparison-col.highlight {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .comparison-col h4 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-col ul {
+            list-style: none;
+        }
+
+        .comparison-col li {
+            padding: 0.4rem 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .comparison-col.highlight li {
+            color: var(--text-primary);
+        }
+
+        .agent-architecture {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 3rem;
+            margin-bottom: 4rem;
+        }
+
+        .agent-architecture h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .architecture-intro {
+            text-align: center;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto 3rem;
+        }
+
+        .architecture-diagram-detailed {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .arch-layer {
+            margin-bottom: 0.5rem;
+        }
+
+        .arch-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .arch-box-large {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .arch-box-large.input {
+            border-color: var(--accent-purple);
+        }
+
+        .arch-box-large.coordinator {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .arch-box-large.output {
+            border-color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .arch-box-large .arch-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .arch-box-large p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .coordinator-tasks {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .coord-task {
+            text-align: center;
+        }
+
+        .coord-task strong {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .coord-task p {
+            font-size: 0.75rem;
+        }
+
+        .arch-arrow-down {
+            text-align: center;
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            padding: 0.5rem 0;
+        }
+
+        .arch-layer.specialists {
+            margin: 1.5rem 0;
+        }
+
+        .specialists-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .specialist-agent {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--accent-purple);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .specialist-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .specialist-agent h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .specialist-agent p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .agent-tools {
+            display: flex;
+            gap: 0.25rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .agent-tools span {
+            background: var(--bg-secondary);
+            padding: 0.2rem 0.5rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .agent-types h3 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .agent-types-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .agent-type-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+        }
+
+        .agent-type-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .agent-type-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .agent-type-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .use-cases {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .use-cases strong {
+            color: var(--text-secondary);
+        }
+
+        .agent-safety h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .safety-intro {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .safety-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .safety-item {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .safety-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .safety-item h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .safety-item p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* RAG Section */
+        .rag-section {
+            background: var(--bg-primary);
+        }
+
+        .rag-explainer {
+            margin-bottom: 4rem;
+        }
+
+        .rag-problem {
+            margin-bottom: 4rem;
+        }
+
+        .rag-problem h3 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .problem-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .problem-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+        }
+
+        .problem-card.success {
+            border-color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .problem-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .problem-card h4 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .problem-card p {
+            color: var(--text-secondary);
+        }
+
+        .rag-how-it-works h3 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .rag-pipeline-detailed {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .pipeline-stage {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            align-items: flex-start;
+        }
+
+        .stage-number {
+            width: 48px;
+            height: 48px;
+            background: var(--gradient-main);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--bg-primary);
+            flex-shrink: 0;
+        }
+
+        .stage-content {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+        }
+
+        .stage-content h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stage-content p {
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .stage-details {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .rag-accuracy h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .accuracy-intro {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .accuracy-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .accuracy-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+        }
+
+        .accuracy-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .accuracy-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .accuracy-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .accuracy-impact {
+            font-size: 0.85rem;
+            color: var(--accent-green);
+        }
+
+        .accuracy-impact strong {
+            color: var(--text-muted);
+        }
+
+        .rag-metrics h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .metrics-intro {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-card p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .metrics-monitoring {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+        }
+
+        .metrics-monitoring h4 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .monitoring-items {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .monitoring-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .monitoring-item span {
+            font-size: 1.25rem;
+        }
+
+        .monitoring-item p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .rag-use-cases {
+            margin-top: 4rem;
+        }
+
+        .rag-use-cases h3 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .rag-cases-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.5rem;
+        }
+
+        .rag-case {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+        }
+
+        .rag-case h4 {
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .rag-case p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Insurance Section */
+        .insurance-section {
+            background: var(--bg-secondary);
+        }
+
+        .insurance-intro {
+            margin-bottom: 4rem;
+        }
+
+        .insurance-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 3rem;
+        }
+
+        .ins-stat {
+            text-align: center;
+        }
+
+        .ins-stat-value {
+            display: block;
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .ins-stat-label {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .insurance-solutions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .insurance-solution-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem;
+            transition: all 0.3s;
+        }
+
+        .insurance-solution-card:hover {
+            border-color: var(--border-accent);
+        }
+
+        .solution-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .solution-icon {
+            font-size: 2rem;
+        }
+
+        .solution-header h3 {
+            font-size: 1.35rem;
+            font-weight: 600;
+        }
+
+        .solution-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .solution-features {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .feature-item {
+            padding-left: 1rem;
+            border-left: 2px solid var(--accent-cyan);
+        }
+
+        .feature-item strong {
+            display: block;
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .feature-item p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .insurance-privacy {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid var(--border-accent);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem;
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .privacy-icon {
+            font-size: 3rem;
+            flex-shrink: 0;
+        }
+
+        .privacy-content h4 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--accent-cyan);
+        }
+
+        .privacy-content p {
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 1024px) {
+            .insurance-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .insurance-solutions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .insurance-stats {
+                grid-template-columns: 1fr;
+                padding: 2rem;
+            }
+
+            .ins-stat-value {
+                font-size: 2.5rem;
+            }
+
+            .insurance-privacy {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* Responsive for new sections */
+        @media (max-width: 1024px) {
+            .capabilities-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .capability-card.large {
+                grid-column: span 2;
+                grid-template-columns: 1fr;
+            }
+
+            .capability-list {
+                columns: 1;
+            }
+
+            .workflow-features-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .agents-intro {
+                grid-template-columns: 1fr;
+            }
+
+            .specialists-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .coordinator-tasks {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .agent-types-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .safety-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .problem-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .accuracy-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .monitoring-items {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .rag-cases-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .capabilities-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .capability-card.large {
+                grid-column: span 1;
+            }
+
+            .workflow-steps {
+                flex-direction: column;
+            }
+
+            .workflow-step {
+                width: 100%;
+                min-width: auto;
+            }
+
+            .workflow-connector {
+                width: 2px;
+                height: 20px;
+                transform: rotate(90deg);
+            }
+
+            .workflow-features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .agents-comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .specialists-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .coordinator-tasks {
+                grid-template-columns: 1fr;
+            }
+
+            .agent-types-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .safety-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .accuracy-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .monitoring-items {
+                grid-template-columns: 1fr;
+            }
+
+            .rag-cases-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .capabilities-note {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        .agent-architecture {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 3rem;
+        }
+
+        .architecture-diagram {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 2rem;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .arch-column {
+            text-align: center;
+        }
+
+        .arch-box {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .arch-box.coordinator {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .arch-box.agent {
+            border-color: var(--accent-purple);
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .arch-box h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .arch-box p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .arch-arrow {
+            font-size: 2rem;
+            color: var(--text-muted);
+        }
+
+        .agent-features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .agent-feature {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .agent-feature-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.25rem;
+        }
+
+        .agent-feature h4 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .agent-feature p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Training Section */
+        .training-section {
+            background: var(--bg-primary);
+        }
+
+        .training-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .training-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .training-card.featured {
+            grid-column: span 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .training-level {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            margin-bottom: 1rem;
+            width: fit-content;
+        }
+
+        .training-level.beginner {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+        }
+
+        .training-level.intermediate {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent-orange);
+        }
+
+        .training-level.advanced {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent-red);
+        }
+
+        .training-card h3 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .training-card p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .training-topics {
+            list-style: none;
+        }
+
+        .training-topics li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .training-topics li::before {
+            content: '✓';
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        /* Why Vectanova Section */
+        .why-section {
+            background: var(--bg-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .why-section::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+        }
+
+        .why-card {
+            text-align: center;
+            padding: 2rem 1.5rem;
+        }
+
+        .why-icon {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 1.75rem;
+        }
+
+        .why-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .why-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: var(--bg-primary);
+            padding: 8rem 2rem;
+        }
+
+        .cta-container {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+        }
+
+        .cta-container::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-content h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .cta-content p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-align: left;
+        }
+
+        .contact-icon {
+            font-size: 1.5rem;
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .contact-item strong {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .contact-item a,
+        .contact-item span {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 1.05rem;
+        }
+
+        .contact-item a:hover {
+            color: var(--accent-cyan);
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-subtle);
+            padding: 4rem 2rem 2rem;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-brand {
+            max-width: 320px;
+        }
+
+        .footer-brand .logo {
+            margin-bottom: 1rem;
+        }
+
+        .footer-brand p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .footer-column h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-column a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .footer-column a:hover {
+            color: var(--accent-cyan);
+        }
+
+        .footer-bottom {
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-bottom p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            z-index: 999;
+            padding: 2rem;
+            flex-direction: column;
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        .mobile-menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .mobile-menu-close {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .mobile-menu-links {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .mobile-menu-links li {
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-menu-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-content {
+                order: 1;
+            }
+
+            .hero-visual {
+                order: 0;
+                height: 350px;
+            }
+
+            .hero-description {
+                margin: 0 auto 2.5rem;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .services-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .framework-detail {
+                grid-template-columns: 1fr;
+            }
+
+            .framework-visual {
+                order: -1;
+            }
+
+            .architecture-diagram {
+                grid-template-columns: 1fr;
+            }
+
+            .arch-arrow {
+                transform: rotate(90deg);
+            }
+
+            .agent-features {
+                grid-template-columns: 1fr;
+            }
+
+            .training-card.featured {
+                grid-column: span 1;
+                grid-template-columns: 1fr;
+            }
+
+            .training-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .why-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .why-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .contact-info {
+                flex-direction: column;
+                gap: 1.5rem;
+                align-items: center;
+            }
+
+            .contact-item {
+                width: 100%;
+                max-width: 280px;
+            }
+
+            section {
+                padding: 4rem 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero-description {
+                font-size: 1.1rem;
+            }
+
+            .btn {
+                padding: 0.875rem 1.5rem;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .framework-tabs {
+                flex-direction: column;
+            }
+
+            .framework-tab {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Neural Network Background -->
+    <div class="neural-bg">
+        <canvas id="neural-canvas"></canvas>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <div class="logo-icon"><span>V</span></div>
+                <span class="logo-text">Vectanova</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#what-we-do">Services</a></li>
+                <li><a href="#comparison">Our Specialty</a></li>
+                <li><a href="#capabilities">Capabilities</a></li>
+                <li><a href="#workflows">Workflows</a></li>
+                <li><a href="#agents">Agents</a></li>
+                <li><a href="#rag-details">RAG</a></li>
+                <li><a href="#insurance">Insurance</a></li>
+                <li><a href="#contact" class="nav-cta">Get Started</a></li>
+            </ul>
+            <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <div class="mobile-menu-header">
+            <a href="#" class="logo">
+                <div class="logo-icon"><span>V</span></div>
+                <span class="logo-text">Vectanova</span>
+            </a>
+            <button class="mobile-menu-close" id="mobile-menu-close">✕</button>
+        </div>
+        <ul class="mobile-menu-links">
+            <li><a href="#what-we-do">Services</a></li>
+            <li><a href="#comparison">Our Specialty</a></li>
+            <li><a href="#capabilities">Capabilities</a></li>
+            <li><a href="#workflows">Workflows</a></li>
+            <li><a href="#agents">Agents</a></li>
+            <li><a href="#rag-details">RAG</a></li>
+            <li><a href="#insurance">Insurance</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">Enterprise AI Solutions</div>
+                <h1>Your AI, Your Way.<br><span class="gradient-text">Local or Cloud.</span></h1>
+                <p class="hero-description">We implement enterprise AI solutions that work for your business. Whether you need complete data privacy with local deployment or the power of cloud AI, we make it happen with full customization and expert guidance.</p>
+                <div class="hero-buttons">
+                    <a href="#contact" class="btn btn-primary">Schedule Consultation →</a>
+                    <a href="#frameworks" class="btn btn-secondary">Explore Frameworks</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-graphic">
+                    <div class="ai-core">
+                        <div class="orbit-node"></div>
+                        <div class="orbit-node"></div>
+                        <div class="orbit-node"></div>
+                        <div class="orbit-node"></div>
+                        <div class="ai-core-inner">
+                            <div class="ai-core-text">LOCAL<br>AI<br>ENGINE</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="floating-cards">
+                    <div class="float-card">
+                        <div class="float-card-icon">🔒</div>
+                        <strong>Air-Gapped</strong>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">100% Local Processing</p>
+                    </div>
+                    <div class="float-card">
+                        <div class="float-card-icon">⚡</div>
+                        <strong>Self-Learning</strong>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Continuous Improvement</p>
+                    </div>
+                    <div class="float-card">
+                        <div class="float-card-icon">🎯</div>
+                        <strong>Custom Models</strong>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Built for Your Needs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Data Stays On-Premise</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">Zero</div>
+                <div class="stat-label">Cloud Dependencies</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Offline Availability</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">∞</div>
+                <div class="stat-label">Customization Options</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- What We Do Section -->
+    <section class="what-we-do" id="what-we-do">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">What We Do</span>
+                <h2 class="section-title">Enterprise AI Implementation Done Right</h2>
+                <p class="section-description">We don't just deploy AI — we architect complete solutions tailored to your business, with frameworks that give you full control and understanding of your AI systems.</p>
+            </div>
+
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">🧠</div>
+                    <h3>AI Implementation</h3>
+                    <p>Complete end-to-end implementation of AI solutions that integrate seamlessly with your existing infrastructure. We make any AI model work for your specific business requirements.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🔧</div>
+                    <h3>Custom Frameworks</h3>
+                    <p>Proprietary frameworks developed by our team to achieve consistent, reliable results. Our tools give you complete visibility and control over AI behavior.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🎛️</div>
+                    <h3>Fine-Tuning & RAG</h3>
+                    <p>Expert assistance with model fine-tuning and Retrieval-Augmented Generation setup. We help you optimize AI responses using your proprietary data and knowledge bases.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🤖</div>
+                    <h3>Agent Coordination</h3>
+                    <p>Design and deploy sophisticated multi-agent systems with coordinators that orchestrate task execution. Build AI workflows that handle complex, multi-step operations.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">⚙️</div>
+                    <h3>Model Generation</h3>
+                    <p>Generate custom AI models from scratch tailored specifically for your organization using our PascalGPT framework. Own your AI completely.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">📊</div>
+                    <h3>AI Optimization</h3>
+                    <p>Maximize the performance of small, local models to rival cloud-based alternatives. We extract exceptional results from resource-efficient deployments.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cloud vs Local Section -->
+    <section class="comparison-section" id="comparison">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Cloud vs Local AI</span>
+                <h2 class="section-title">We Do Both — You Choose</h2>
+                <p class="section-description">We implement both cloud and local AI solutions. While we specialize in maximizing local AI capabilities, we understand that different use cases call for different approaches. Let us help you choose the right fit.</p>
+            </div>
+
+            <div class="comparison-intro">
+                <p>Both approaches have their place in enterprise AI strategy. Many organizations benefit from a hybrid approach — using cloud AI for certain tasks while keeping sensitive operations completely local. We're experts in both and can guide you to the optimal solution for each use case.</p>
+            </div>
+
+            <div class="comparison-grid">
+                <!-- Local AI Card -->
+                <div class="comparison-card local">
+                    <span class="comparison-badge">Our Specialty</span>
+                    <div class="comparison-header">
+                        <div class="comparison-icon">🏠</div>
+                        <div>
+                            <h3>Local AI Models</h3>
+                            <p>On-premise, air-gapped deployment</p>
+                        </div>
+                    </div>
+
+                    <div class="pros-cons pros">
+                        <h4>✓ Advantages</h4>
+                        <ul>
+                            <li><strong>Complete Data Privacy</strong> — Your data never leaves your infrastructure. Perfect for healthcare, finance, legal, and government sectors with strict compliance requirements.</li>
+                            <li><strong>Zero External Dependencies</strong> — No internet required, no API outages, no service discontinuation risks. Your AI works even in air-gapped environments.</li>
+                            <li><strong>Full Customization Control</strong> — Fine-tune, modify, and optimize models without restrictions. Build exactly what your business needs.</li>
+                            <li><strong>Predictable Costs</strong> — One-time infrastructure investment vs. ongoing API costs. No surprise bills from high-volume usage.</li>
+                            <li><strong>Unlimited Usage</strong> — No rate limits, no token caps, no throttling. Process as much data as your hardware allows.</li>
+                            <li><strong>Latency Control</strong> — Optimized for your specific hardware. No network latency for time-critical applications.</li>
+                            <li><strong>IP Protection</strong> — Your proprietary data and fine-tuning remain completely confidential. No training data concerns.</li>
+                        </ul>
+                    </div>
+
+                    <div class="pros-cons cons">
+                        <h4>⚠ Considerations</h4>
+                        <ul>
+                            <li><strong>Hardware Requirements</strong> — Requires investment in capable hardware (GPUs/TPUs) for optimal performance.</li>
+                            <li><strong>Model Size Limitations</strong> — Local models are typically smaller than cloud giants, requiring optimization for equivalent results.</li>
+                            <li><strong>Maintenance Responsibility</strong> — Your team manages updates, though we provide ongoing support and training.</li>
+                            <li><strong>Initial Setup Complexity</strong> — More involved deployment process, which is why our implementation services exist.</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-summary">
+                        <h4>Best For:</h4>
+                        <p>Regulated industries, sensitive data processing, offline environments, organizations prioritizing data sovereignty, and companies seeking predictable AI costs.</p>
+                    </div>
+                </div>
+
+                <!-- Cloud AI Card -->
+                <div class="comparison-card cloud">
+                    <span class="comparison-badge">We Offer This Too</span>
+                    <div class="comparison-header">
+                        <div class="comparison-icon">☁️</div>
+                        <div>
+                            <h3>Cloud AI Models</h3>
+                            <p>GPT-4, Gemini, Claude, etc.</p>
+                        </div>
+                    </div>
+
+                    <div class="pros-cons pros">
+                        <h4>✓ Advantages</h4>
+                        <ul>
+                            <li><strong>Massive Model Capabilities</strong> — Access to state-of-the-art models with billions of parameters and extensive training data.</li>
+                            <li><strong>No Hardware Investment</strong> — Start immediately without purchasing specialized infrastructure.</li>
+                            <li><strong>Automatic Updates</strong> — Models improve continuously without effort on your part.</li>
+                            <li><strong>Easy Integration</strong> — Simple API calls to get started. Minimal technical barrier to entry.</li>
+                            <li><strong>Broad Capabilities</strong> — General-purpose models excel at diverse, unpredictable tasks.</li>
+                        </ul>
+                    </div>
+
+                    <div class="pros-cons cons">
+                        <h4>⚠ Considerations</h4>
+                        <ul>
+                            <li><strong>Data Privacy Concerns</strong> — Your prompts and data travel to external servers. Potential training data inclusion.</li>
+                            <li><strong>Vendor Lock-In</strong> — Dependency on provider availability, pricing changes, and policy modifications.</li>
+                            <li><strong>Unpredictable Costs</strong> — API costs scale with usage. High-volume applications become expensive quickly.</li>
+                            <li><strong>Internet Dependency</strong> — Requires constant connectivity. No offline operation capability.</li>
+                            <li><strong>Limited Customization</strong> — Restricted fine-tuning options. Must work within provider constraints.</li>
+                            <li><strong>Compliance Challenges</strong> — May not meet regulatory requirements for data handling in many industries.</li>
+                            <li><strong>Rate Limits & Throttling</strong> — Usage caps can impact critical operations during peak demand.</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-summary">
+                        <h4>Best For:</h4>
+                        <p>Rapid prototyping, general-purpose tasks, non-sensitive data, organizations without compliance restrictions, and exploratory AI projects.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Local AI Capabilities Section -->
+    <section class="capabilities-section" id="capabilities">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Local AI Capabilities</span>
+                <h2 class="section-title">What You Can Achieve with Local AI</h2>
+                <p class="section-description">Local AI isn't limited — it's liberating. Here's the full spectrum of what's possible when you own your AI infrastructure.</p>
+            </div>
+
+            <div class="capabilities-grid">
+                <div class="capability-card large">
+                    <div class="capability-icon">📄</div>
+                    <h3>Document Intelligence</h3>
+                    <p class="capability-intro">Transform how your organization handles documents with AI that understands, extracts, and generates content.</p>
+                    <ul class="capability-list">
+                        <li><strong>Automatic Summarization</strong> — Condense lengthy reports, legal documents, and research papers into actionable summaries</li>
+                        <li><strong>Information Extraction</strong> — Pull specific data points, dates, names, and figures from unstructured documents</li>
+                        <li><strong>Document Classification</strong> — Automatically categorize and route incoming documents to appropriate departments</li>
+                        <li><strong>Contract Analysis</strong> — Identify key clauses, obligations, and risks in legal agreements</li>
+                        <li><strong>Report Generation</strong> — Create comprehensive reports from raw data and multiple source documents</li>
+                        <li><strong>Translation</strong> — Translate documents while preserving formatting and technical terminology</li>
+                    </ul>
+                </div>
+
+                <div class="capability-card large">
+                    <div class="capability-icon">💬</div>
+                    <h3>Conversational AI</h3>
+                    <p class="capability-intro">Deploy intelligent chatbots and virtual assistants that truly understand your business context.</p>
+                    <ul class="capability-list">
+                        <li><strong>Customer Support Bots</strong> — Handle inquiries 24/7 with access to your complete knowledge base</li>
+                        <li><strong>Internal Help Desks</strong> — Answer employee questions about policies, procedures, and systems</li>
+                        <li><strong>Sales Assistants</strong> — Guide prospects through product information and qualification</li>
+                        <li><strong>Onboarding Guides</strong> — Walk new employees through training materials interactively</li>
+                        <li><strong>Technical Support</strong> — Troubleshoot issues using product documentation and historical tickets</li>
+                        <li><strong>Multi-turn Conversations</strong> — Maintain context across complex, extended dialogues</li>
+                    </ul>
+                </div>
+
+                <div class="capability-card">
+                    <div class="capability-icon">🔍</div>
+                    <h3>Semantic Search</h3>
+                    <p class="capability-intro">Go beyond keyword matching to find information based on meaning and intent.</p>
+                    <ul class="capability-list">
+                        <li>Search across documents, databases, and multimedia</li>
+                        <li>Find related content even without exact keyword matches</li>
+                        <li>Understand natural language queries</li>
+                        <li>Rank results by relevance and context</li>
+                    </ul>
+                </div>
+
+                <div class="capability-card">
+                    <div class="capability-icon">📊</div>
+                    <h3>Data Analysis</h3>
+                    <p class="capability-intro">Let AI analyze your data and surface insights that humans might miss.</p>
+                    <ul class="capability-list">
+                        <li>Pattern recognition in large datasets</li>
+                        <li>Anomaly detection for fraud or errors</li>
+                        <li>Trend analysis and forecasting</li>
+                        <li>Natural language data querying</li>
+                    </ul>
+                </div>
+
+                <div class="capability-card">
+                    <div class="capability-icon">✍️</div>
+                    <h3>Content Generation</h3>
+                    <p class="capability-intro">Create high-quality content that matches your brand voice and standards.</p>
+                    <ul class="capability-list">
+                        <li>Marketing copy and product descriptions</li>
+                        <li>Email drafts and response templates</li>
+                        <li>Technical documentation</li>
+                        <li>Personalized communications at scale</li>
+                    </ul>
+                </div>
+
+                <div class="capability-card">
+                    <div class="capability-icon">🔄</div>
+                    <h3>Process Automation</h3>
+                    <p class="capability-intro">Automate complex workflows that previously required human judgment.</p>
+                    <ul class="capability-list">
+                        <li>Invoice processing and validation</li>
+                        <li>Application review and scoring</li>
+                        <li>Quality assurance checks</li>
+                        <li>Compliance monitoring</li>
+                    </ul>
+                </div>
+
+                <div class="capability-card">
+                    <div class="capability-icon">🎯</div>
+                    <h3>Decision Support</h3>
+                    <p class="capability-intro">Augment human decision-making with AI-powered analysis and recommendations.</p>
+                    <ul class="capability-list">
+                        <li>Risk assessment and scoring</li>
+                        <li>Recommendation engines</li>
+                        <li>Scenario analysis</li>
+                        <li>Priority ranking systems</li>
+                    </ul>
+                </div>
+
+                <div class="capability-card">
+                    <div class="capability-icon">🔗</div>
+                    <h3>System Integration</h3>
+                    <p class="capability-intro">Connect AI capabilities directly to your existing business systems.</p>
+                    <ul class="capability-list">
+                        <li>ERP and CRM integration</li>
+                        <li>Database queries via natural language</li>
+                        <li>API orchestration</li>
+                        <li>Legacy system interfaces</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="capabilities-note">
+                <div class="note-icon">💡</div>
+                <div class="note-content">
+                    <h4>The Local Advantage</h4>
+                    <p>Every capability listed above runs entirely on your infrastructure. Your data never leaves your control, there are no per-query costs, and you can process unlimited volumes. This is enterprise AI without compromises.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workflows Section -->
+    <section class="workflows-section" id="workflows">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">AI Workflows</span>
+                <h2 class="section-title">Intelligent Automation That Actually Works</h2>
+                <p class="section-description">Move beyond simple chatbots to sophisticated AI workflows that handle complex, multi-step business processes autonomously.</p>
+            </div>
+
+            <div class="workflow-showcase">
+                <div class="workflow-intro">
+                    <h3>What Are AI Workflows?</h3>
+                    <p>AI workflows combine multiple AI capabilities into coordinated sequences that mirror how humans actually work. Instead of isolated AI tasks, workflows chain together document understanding, decision-making, action execution, and verification into seamless automated processes.</p>
+                    <p>Our workflow engine handles branching logic, error recovery, human-in-the-loop checkpoints, and parallel processing — all while maintaining complete audit trails for compliance.</p>
+                </div>
+
+                <div class="workflow-examples">
+                    <h3>Real-World Workflow Examples</h3>
+                    
+                    <div class="workflow-example">
+                        <div class="workflow-header">
+                            <span class="workflow-number">01</span>
+                            <div>
+                                <h4>Invoice Processing Workflow</h4>
+                                <p class="workflow-industry">Finance & Accounting</p>
+                            </div>
+                        </div>
+                        <div class="workflow-steps">
+                            <div class="workflow-step">
+                                <span class="step-label">Receive</span>
+                                <p>Email attachment or upload triggers workflow</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Extract</span>
+                                <p>AI reads invoice, extracts vendor, amounts, line items</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Validate</span>
+                                <p>Cross-reference with PO, check for duplicates, verify totals</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Route</span>
+                                <p>Auto-approve under threshold or queue for human review</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Process</span>
+                                <p>Create entry in ERP, schedule payment, archive document</p>
+                            </div>
+                        </div>
+                        <div class="workflow-result">
+                            <strong>Result:</strong> 85% of invoices processed without human intervention. Average processing time reduced from 3 days to 15 minutes.
+                        </div>
+                    </div>
+
+                    <div class="workflow-example">
+                        <div class="workflow-header">
+                            <span class="workflow-number">02</span>
+                            <div>
+                                <h4>Customer Support Escalation</h4>
+                                <p class="workflow-industry">Customer Service</p>
+                            </div>
+                        </div>
+                        <div class="workflow-steps">
+                            <div class="workflow-step">
+                                <span class="step-label">Receive</span>
+                                <p>Support ticket or chat message arrives</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Analyze</span>
+                                <p>AI assesses sentiment, urgency, and topic classification</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Research</span>
+                                <p>Search knowledge base, past tickets, customer history</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Respond or Route</span>
+                                <p>AI responds directly or escalates with full context</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Follow-up</span>
+                                <p>Monitor resolution, request feedback, update knowledge base</p>
+                            </div>
+                        </div>
+                        <div class="workflow-result">
+                            <strong>Result:</strong> 60% of tickets resolved automatically. Human agents receive pre-researched context, reducing handle time by 40%.
+                        </div>
+                    </div>
+
+                    <div class="workflow-example">
+                        <div class="workflow-header">
+                            <span class="workflow-number">03</span>
+                            <div>
+                                <h4>Contract Review & Approval</h4>
+                                <p class="workflow-industry">Legal & Procurement</p>
+                            </div>
+                        </div>
+                        <div class="workflow-steps">
+                            <div class="workflow-step">
+                                <span class="step-label">Upload</span>
+                                <p>New contract submitted for review</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Analyze</span>
+                                <p>AI identifies key terms, obligations, unusual clauses</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Compare</span>
+                                <p>Check against standard terms and previous agreements</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Risk Score</span>
+                                <p>Generate risk assessment with specific concerns flagged</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Report</span>
+                                <p>Produce summary for legal team with recommendations</p>
+                            </div>
+                        </div>
+                        <div class="workflow-result">
+                            <strong>Result:</strong> Initial contract review completed in minutes instead of hours. Legal team focuses only on flagged concerns and negotiations.
+                        </div>
+                    </div>
+
+                    <div class="workflow-example">
+                        <div class="workflow-header">
+                            <span class="workflow-number">04</span>
+                            <div>
+                                <h4>Employee Onboarding Automation</h4>
+                                <p class="workflow-industry">Human Resources</p>
+                            </div>
+                        </div>
+                        <div class="workflow-steps">
+                            <div class="workflow-step">
+                                <span class="step-label">Trigger</span>
+                                <p>New hire record created in HRIS</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Provision</span>
+                                <p>Generate accounts, assign equipment, setup workspace</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Personalize</span>
+                                <p>Create custom training path based on role</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Guide</span>
+                                <p>AI assistant answers questions throughout first 90 days</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Monitor</span>
+                                <p>Track progress, flag concerns, report to manager</p>
+                            </div>
+                        </div>
+                        <div class="workflow-result">
+                            <strong>Result:</strong> New hire productivity achieved 30% faster. HR workload reduced by 50% per new hire.
+                        </div>
+                    </div>
+
+                    <div class="workflow-example">
+                        <div class="workflow-header">
+                            <span class="workflow-number">05</span>
+                            <div>
+                                <h4>Insurance Claims Processing</h4>
+                                <p class="workflow-industry">Insurance</p>
+                            </div>
+                        </div>
+                        <div class="workflow-steps">
+                            <div class="workflow-step">
+                                <span class="step-label">Intake</span>
+                                <p>Claim submitted via portal, email, or phone transcription</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Extract</span>
+                                <p>AI reads documents, photos, police reports, medical records</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Validate</span>
+                                <p>Verify policy coverage, check for pre-existing conditions, confirm dates</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Assess</span>
+                                <p>Fraud scoring, damage estimation, liability determination</p>
+                            </div>
+                            <div class="workflow-connector"></div>
+                            <div class="workflow-step">
+                                <span class="step-label">Decide</span>
+                                <p>Auto-approve simple claims or route to adjuster with full analysis</p>
+                            </div>
+                        </div>
+                        <div class="workflow-result">
+                            <strong>Result:</strong> 70% of straightforward claims processed same-day. Fraud detection improved by 45%. Adjuster productivity doubled with AI-prepared case files.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workflow-features">
+                <h3>Workflow Engine Capabilities</h3>
+                <div class="workflow-features-grid">
+                    <div class="workflow-feature">
+                        <div class="wf-icon">🔀</div>
+                        <h4>Conditional Branching</h4>
+                        <p>Dynamic paths based on AI analysis results, data values, or business rules. Workflows adapt to each unique situation.</p>
+                    </div>
+                    <div class="workflow-feature">
+                        <div class="wf-icon">👥</div>
+                        <h4>Human-in-the-Loop</h4>
+                        <p>Configurable checkpoints where humans review, approve, or override AI decisions. Gradual automation as trust builds.</p>
+                    </div>
+                    <div class="workflow-feature">
+                        <div class="wf-icon">🔄</div>
+                        <h4>Error Recovery</h4>
+                        <p>Automatic retry logic, fallback paths, and graceful degradation. Workflows don't fail silently.</p>
+                    </div>
+                    <div class="workflow-feature">
+                        <div class="wf-icon">⏱️</div>
+                        <h4>Scheduling & Triggers</h4>
+                        <p>Time-based execution, event triggers, webhook integration, and file watchers to start workflows automatically.</p>
+                    </div>
+                    <div class="workflow-feature">
+                        <div class="wf-icon">📝</div>
+                        <h4>Complete Audit Trail</h4>
+                        <p>Every decision, action, and data transformation logged for compliance, debugging, and continuous improvement.</p>
+                    </div>
+                    <div class="workflow-feature">
+                        <div class="wf-icon">⚡</div>
+                        <h4>Parallel Processing</h4>
+                        <p>Execute independent steps simultaneously. Handle high-volume batch processing efficiently.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Frameworks Section -->
+    <section class="frameworks-section" id="frameworks">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Our Frameworks</span>
+                <h2 class="section-title">Proprietary Tools for Superior Results</h2>
+                <p class="section-description">We've developed specialized frameworks that extract maximum value from local AI models while giving you complete transparency and control.</p>
+            </div>
+
+            <div class="framework-tabs">
+                <button class="framework-tab active" data-tab="pascalgpt">PascalGPT</button>
+                <button class="framework-tab" data-tab="selflearn">Self-Learning AI</button>
+                <button class="framework-tab" data-tab="prompting">Advanced Prompting</button>
+                <button class="framework-tab" data-tab="rag">RAG Framework</button>
+            </div>
+
+            <!-- PascalGPT -->
+            <div class="framework-content active" id="pascalgpt">
+                <div class="framework-detail">
+                    <div class="framework-info">
+                        <h3>PascalGPT Framework</h3>
+                        <p class="subtitle">Generate Custom AI Models From Scratch</p>
+                        <p>PascalGPT is our flagship framework for creating completely custom AI models tailored to your organization's specific needs. Unlike fine-tuning existing models, PascalGPT enables you to build purpose-built AI systems from the ground up.</p>
+                        <p>Built with enterprise Object Pascal for maximum performance and reliability, PascalGPT integrates seamlessly with existing business systems while providing unparalleled customization capabilities.</p>
+
+                        <ul class="feature-list">
+                            <li>Build domain-specific models trained exclusively on your data</li>
+                            <li>Complete architecture control — adjust layers, attention mechanisms, and tokenization</li>
+                            <li>Integration-ready with SQL Server, Oracle, and major enterprise databases</li>
+                            <li>Native Windows and Linux deployment options</li>
+                            <li>Comprehensive monitoring and performance analytics</li>
+                            <li>Version control and model lineage tracking</li>
+                            <li>Export models for edge deployment on resource-constrained devices</li>
+                        </ul>
+
+                        <a href="#contact" class="btn btn-primary">Learn More About PascalGPT</a>
+                    </div>
+                    <div class="framework-visual">
+                        <div class="framework-diagram">
+                            <div class="diagram-header">
+                                <span class="diagram-icon">🧠</span>
+                                <h4>PascalGPT Architecture</h4>
+                            </div>
+                            <div class="diagram-flow">
+                                <div class="diagram-step">
+                                    <div class="step-number">1</div>
+                                    <div class="step-content">
+                                        <strong>Data Collection</strong>
+                                        <p>Gather your proprietary documents, databases, and domain knowledge</p>
+                                    </div>
+                                </div>
+                                <div class="diagram-arrow">↓</div>
+                                <div class="diagram-step">
+                                    <div class="step-number">2</div>
+                                    <div class="step-content">
+                                        <strong>Model Architecture</strong>
+                                        <p>Custom layer configuration, attention mechanisms, and tokenization</p>
+                                    </div>
+                                </div>
+                                <div class="diagram-arrow">↓</div>
+                                <div class="diagram-step">
+                                    <div class="step-number">3</div>
+                                    <div class="step-content">
+                                        <strong>Training Pipeline</strong>
+                                        <p>Train exclusively on your data with full control over parameters</p>
+                                    </div>
+                                </div>
+                                <div class="diagram-arrow">↓</div>
+                                <div class="diagram-step">
+                                    <div class="step-number">4</div>
+                                    <div class="step-content">
+                                        <strong>Deployment</strong>
+                                        <p>Deploy locally with enterprise integration and monitoring</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Self-Learning AI -->
+            <div class="framework-content" id="selflearn">
+                <div class="framework-detail">
+                    <div class="framework-info">
+                        <h3>Self-Learning AI Framework</h3>
+                        <p class="subtitle">AI That Improves Continuously</p>
+                        <p>Our Self-Learning AI framework enables models to improve automatically based on feedback and new data without requiring constant manual retraining. The system learns from corrections, user interactions, and outcome data to continuously optimize its performance.</p>
+                        <p>Perfect for dynamic business environments where requirements evolve and historical patterns change. Your AI adapts alongside your business.</p>
+
+                        <ul class="feature-list">
+                            <li>Automatic learning from user corrections and feedback</li>
+                            <li>Incremental training without full model retraining</li>
+                            <li>Configurable learning rates and safety boundaries</li>
+                            <li>Drift detection to identify when retraining is needed</li>
+                            <li>A/B testing framework for comparing model versions</li>
+                            <li>Rollback capabilities for reverting problematic updates</li>
+                            <li>Detailed analytics on learning progress and accuracy trends</li>
+                        </ul>
+
+                        <a href="#contact" class="btn btn-primary">Explore Self-Learning AI</a>
+                    </div>
+                    <div class="framework-visual">
+                        <div class="framework-diagram">
+                            <div class="diagram-header">
+                                <span class="diagram-icon">🔄</span>
+                                <h4>Continuous Learning Cycle</h4>
+                            </div>
+                            <div class="diagram-cycle">
+                                <div class="cycle-item">
+                                    <div class="cycle-icon">📊</div>
+                                    <strong>Monitor</strong>
+                                    <p>Track model outputs and user interactions</p>
+                                </div>
+                                <div class="cycle-arrow">→</div>
+                                <div class="cycle-item">
+                                    <div class="cycle-icon">✏️</div>
+                                    <strong>Collect Feedback</strong>
+                                    <p>Gather corrections and outcome data</p>
+                                </div>
+                                <div class="cycle-arrow">→</div>
+                                <div class="cycle-item">
+                                    <div class="cycle-icon">🧪</div>
+                                    <strong>Analyze</strong>
+                                    <p>Identify improvement opportunities</p>
+                                </div>
+                                <div class="cycle-arrow">→</div>
+                                <div class="cycle-item">
+                                    <div class="cycle-icon">⚡</div>
+                                    <strong>Update</strong>
+                                    <p>Incrementally improve the model</p>
+                                </div>
+                            </div>
+                            <div class="diagram-features">
+                                <div class="feature-badge">Drift Detection</div>
+                                <div class="feature-badge">A/B Testing</div>
+                                <div class="feature-badge">Rollback Safety</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Prompting -->
+            <div class="framework-content" id="prompting">
+                <div class="framework-detail">
+                    <div class="framework-info">
+                        <h3>Advanced Prompting System</h3>
+                        <p class="subtitle">Maximize Small Model Performance</p>
+                        <p>Our advanced prompting framework is specifically designed to extract maximum performance from smaller, local models. Through sophisticated prompt engineering, chain-of-thought techniques, and context optimization, we achieve results that rival much larger cloud models.</p>
+                        <p>The system includes pre-built prompt templates, dynamic context injection, and automated prompt optimization based on task outcomes.</p>
+
+                        <ul class="feature-list">
+                            <li>Chain-of-thought prompting for complex reasoning tasks</li>
+                            <li>Dynamic prompt templates with variable injection</li>
+                            <li>Context window optimization for token efficiency</li>
+                            <li>Multi-shot learning with curated example sets</li>
+                            <li>Automatic prompt refinement based on output quality</li>
+                            <li>Task-specific prompt libraries for common business operations</li>
+                            <li>Prompt versioning and A/B testing capabilities</li>
+                        </ul>
+
+                        <a href="#contact" class="btn btn-primary">Master Advanced Prompting</a>
+                    </div>
+                    <div class="framework-visual">
+                        <div class="framework-diagram">
+                            <div class="diagram-header">
+                                <span class="diagram-icon">💬</span>
+                                <h4>Prompt Optimization Stack</h4>
+                            </div>
+                            <div class="prompt-stack">
+                                <div class="stack-layer top">
+                                    <strong>System Context</strong>
+                                    <p>Define the AI's role and expertise</p>
+                                </div>
+                                <div class="stack-layer">
+                                    <strong>Chain-of-Thought</strong>
+                                    <p>Step-by-step reasoning instructions</p>
+                                </div>
+                                <div class="stack-layer">
+                                    <strong>Few-Shot Examples</strong>
+                                    <p>Curated input/output pairs</p>
+                                </div>
+                                <div class="stack-layer">
+                                    <strong>Output Formatting</strong>
+                                    <p>Structure and format specifications</p>
+                                </div>
+                                <div class="stack-layer bottom">
+                                    <strong>User Query</strong>
+                                    <p>The actual task or question</p>
+                                </div>
+                            </div>
+                            <div class="diagram-result">
+                                <span class="result-arrow">→</span>
+                                <div class="result-box">
+                                    <strong>Optimized Output</strong>
+                                    <p>High-quality, consistent results from smaller models</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RAG Framework -->
+            <div class="framework-content" id="rag">
+                <div class="framework-detail">
+                    <div class="framework-info">
+                        <h3>RAG Implementation Framework</h3>
+                        <p class="subtitle">Retrieval-Augmented Generation</p>
+                        <p>Our RAG framework enables AI models to access and utilize your organization's knowledge base in real-time. By combining retrieval systems with generation capabilities, your AI can provide accurate, up-to-date answers grounded in your actual documentation and data.</p>
+                        <p>Perfect for customer support, internal knowledge management, technical documentation, and any scenario where accuracy and currency of information are critical.</p>
+
+                        <ul class="feature-list">
+                            <li>Vector database integration for semantic search</li>
+                            <li>Support for multiple document formats (PDF, Word, HTML, databases)</li>
+                            <li>Automatic document chunking and embedding generation</li>
+                            <li>Hybrid search combining semantic and keyword matching</li>
+                            <li>Source attribution and citation tracking</li>
+                            <li>Real-time index updates as documents change</li>
+                            <li>Configurable retrieval strategies and reranking</li>
+                        </ul>
+
+                        <a href="#contact" class="btn btn-primary">Implement RAG Solution</a>
+                    </div>
+                    <div class="framework-visual">
+                        <div class="framework-diagram">
+                            <div class="diagram-header">
+                                <span class="diagram-icon">📚</span>
+                                <h4>RAG Pipeline</h4>
+                            </div>
+                            <div class="rag-flow">
+                                <div class="rag-section">
+                                    <div class="rag-title">Document Processing</div>
+                                    <div class="rag-items">
+                                        <span class="rag-item">PDF</span>
+                                        <span class="rag-item">Word</span>
+                                        <span class="rag-item">HTML</span>
+                                        <span class="rag-item">Database</span>
+                                    </div>
+                                </div>
+                                <div class="rag-arrow">↓</div>
+                                <div class="rag-section">
+                                    <div class="rag-title">Chunking & Embedding</div>
+                                    <p>Split documents and create semantic vectors</p>
+                                </div>
+                                <div class="rag-arrow">↓</div>
+                                <div class="rag-section">
+                                    <div class="rag-title">Vector Database</div>
+                                    <p>Store and index for fast retrieval</p>
+                                </div>
+                                <div class="rag-arrow">↓</div>
+                                <div class="rag-section highlight">
+                                    <div class="rag-title">Query + Context → AI Response</div>
+                                    <p>Accurate answers grounded in your data with source citations</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Agent Architecture Section -->
+    <section class="agents-section" id="agents">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Agent Systems</span>
+                <h2 class="section-title">Intelligent Agents That Get Things Done</h2>
+                <p class="section-description">Move beyond simple Q&A to AI agents that reason, plan, use tools, and execute complex tasks autonomously.</p>
+            </div>
+
+            <div class="agents-intro">
+                <div class="agents-intro-content">
+                    <h3>What Makes an Agent Different from a Chatbot?</h3>
+                    <p>A chatbot responds to questions. An agent <em>accomplishes goals</em>. Agents can break down complex tasks, decide which tools to use, take actions in external systems, evaluate results, and iterate until the job is done.</p>
+                    <p>Our agent framework gives AI the ability to think step-by-step, access your business tools and data, and work autonomously while maintaining human oversight for critical decisions.</p>
+                </div>
+                <div class="agents-comparison">
+                    <div class="comparison-col">
+                        <h4>Traditional Chatbot</h4>
+                        <ul>
+                            <li>Answers single questions</li>
+                            <li>No memory between sessions</li>
+                            <li>Cannot take actions</li>
+                            <li>Limited to text responses</li>
+                            <li>Requires specific phrasing</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-col highlight">
+                        <h4>Vectanova Agent</h4>
+                        <ul>
+                            <li>Accomplishes multi-step goals</li>
+                            <li>Maintains context and history</li>
+                            <li>Executes actions in real systems</li>
+                            <li>Uses tools and APIs</li>
+                            <li>Understands intent naturally</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="agent-architecture">
+                <h3>Multi-Agent Architecture</h3>
+                <p class="architecture-intro">Complex tasks are best handled by specialized agents working together. Our coordinator-agent architecture mirrors how human teams operate — with a manager who delegates to specialists.</p>
+                
+                <div class="architecture-diagram-detailed">
+                    <div class="arch-layer">
+                        <div class="arch-label">User Request</div>
+                        <div class="arch-box-large input">
+                            <span class="arch-icon">💬</span>
+                            <p>"Analyze our Q3 sales data, compare it to competitors, and prepare a board presentation with recommendations."</p>
+                        </div>
+                    </div>
+                    
+                    <div class="arch-arrow-down">↓</div>
+                    
+                    <div class="arch-layer">
+                        <div class="arch-label">Coordinator Agent</div>
+                        <div class="arch-box-large coordinator">
+                            <span class="arch-icon">🎯</span>
+                            <div class="coordinator-tasks">
+                                <div class="coord-task">
+                                    <strong>Understand</strong>
+                                    <p>Parse request, identify required outputs</p>
+                                </div>
+                                <div class="coord-task">
+                                    <strong>Plan</strong>
+                                    <p>Break into subtasks, determine sequence</p>
+                                </div>
+                                <div class="coord-task">
+                                    <strong>Delegate</strong>
+                                    <p>Assign to specialized agents</p>
+                                </div>
+                                <div class="coord-task">
+                                    <strong>Synthesize</strong>
+                                    <p>Combine results into final output</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="arch-arrow-down">↓</div>
+                    
+                    <div class="arch-layer specialists">
+                        <div class="arch-label">Specialist Agents</div>
+                        <div class="specialists-grid">
+                            <div class="specialist-agent">
+                                <span class="specialist-icon">📊</span>
+                                <h4>Data Analyst</h4>
+                                <p>Queries databases, performs calculations, identifies trends</p>
+                                <div class="agent-tools">
+                                    <span>SQL</span>
+                                    <span>Python</span>
+                                    <span>Charts</span>
+                                </div>
+                            </div>
+                            <div class="specialist-agent">
+                                <span class="specialist-icon">🔍</span>
+                                <h4>Research Agent</h4>
+                                <p>Searches knowledge bases, gathers competitive intelligence</p>
+                                <div class="agent-tools">
+                                    <span>RAG</span>
+                                    <span>Web</span>
+                                    <span>Documents</span>
+                                </div>
+                            </div>
+                            <div class="specialist-agent">
+                                <span class="specialist-icon">✍️</span>
+                                <h4>Content Creator</h4>
+                                <p>Writes narratives, creates presentations, formats reports</p>
+                                <div class="agent-tools">
+                                    <span>Writing</span>
+                                    <span>PPTX</span>
+                                    <span>Templates</span>
+                                </div>
+                            </div>
+                            <div class="specialist-agent">
+                                <span class="specialist-icon">🧮</span>
+                                <h4>Strategy Agent</h4>
+                                <p>Analyzes scenarios, generates recommendations, evaluates options</p>
+                                <div class="agent-tools">
+                                    <span>Analysis</span>
+                                    <span>Modeling</span>
+                                    <span>Planning</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="arch-arrow-down">↓</div>
+                    
+                    <div class="arch-layer">
+                        <div class="arch-label">Final Output</div>
+                        <div class="arch-box-large output">
+                            <span class="arch-icon">✅</span>
+                            <p>Complete board presentation with data analysis, competitive comparison, visualizations, and strategic recommendations — all generated autonomously.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="agent-types">
+                <h3>Agent Types We Deploy</h3>
+                <div class="agent-types-grid">
+                    <div class="agent-type-card">
+                        <div class="agent-type-icon">🔧</div>
+                        <h4>Tool-Using Agents</h4>
+                        <p>Agents equipped with specific tools — calculators, code execution, API calls, database queries. They decide which tool to use and how to interpret results.</p>
+                        <div class="use-cases">
+                            <strong>Use Cases:</strong> Data retrieval, calculations, system integrations, file operations
+                        </div>
+                    </div>
+                    <div class="agent-type-card">
+                        <div class="agent-type-icon">🔄</div>
+                        <h4>ReAct Agents</h4>
+                        <p>Reason-and-Act agents that think through problems step-by-step, observe results, and adjust their approach. Excellent for complex, ambiguous tasks.</p>
+                        <div class="use-cases">
+                            <strong>Use Cases:</strong> Troubleshooting, research, multi-step analysis, decision support
+                        </div>
+                    </div>
+                    <div class="agent-type-card">
+                        <div class="agent-type-icon">📋</div>
+                        <h4>Plan-and-Execute Agents</h4>
+                        <p>Create comprehensive plans before acting, then execute methodically. Best for tasks where upfront planning prevents costly mistakes.</p>
+                        <div class="use-cases">
+                            <strong>Use Cases:</strong> Project planning, complex workflows, multi-system operations
+                        </div>
+                    </div>
+                    <div class="agent-type-card">
+                        <div class="agent-type-icon">💬</div>
+                        <h4>Conversational Agents</h4>
+                        <p>Maintain extended dialogues, remember context, and guide users through complex processes interactively while taking actions behind the scenes.</p>
+                        <div class="use-cases">
+                            <strong>Use Cases:</strong> Customer service, guided workflows, interactive assistants
+                        </div>
+                    </div>
+                    <div class="agent-type-card">
+                        <div class="agent-type-icon">👁️</div>
+                        <h4>Monitoring Agents</h4>
+                        <p>Continuously watch for specific conditions, anomalies, or events. Take action or alert humans when thresholds are crossed.</p>
+                        <div class="use-cases">
+                            <strong>Use Cases:</strong> Fraud detection, system monitoring, compliance watching
+                        </div>
+                    </div>
+                    <div class="agent-type-card">
+                        <div class="agent-type-icon">🎭</div>
+                        <h4>Persona Agents</h4>
+                        <p>Agents with defined personalities, expertise areas, and communication styles. Consistent brand voice across all interactions.</p>
+                        <div class="use-cases">
+                            <strong>Use Cases:</strong> Brand representatives, subject matter experts, training simulators
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="agent-safety">
+                <h3>Agent Safety & Control</h3>
+                <p class="safety-intro">Autonomous AI requires careful guardrails. Our agent framework includes comprehensive safety measures.</p>
+                <div class="safety-grid">
+                    <div class="safety-item">
+                        <span class="safety-icon">🚧</span>
+                        <div>
+                            <h4>Action Boundaries</h4>
+                            <p>Define exactly what actions each agent can and cannot take. Prevent unintended system modifications.</p>
+                        </div>
+                    </div>
+                    <div class="safety-item">
+                        <span class="safety-icon">✋</span>
+                        <div>
+                            <h4>Approval Gates</h4>
+                            <p>Require human approval for high-impact actions. Configurable thresholds for different risk levels.</p>
+                        </div>
+                    </div>
+                    <div class="safety-item">
+                        <span class="safety-icon">📊</span>
+                        <div>
+                            <h4>Resource Limits</h4>
+                            <p>Cap execution time, API calls, and compute usage. Prevent runaway processes.</p>
+                        </div>
+                    </div>
+                    <div class="safety-item">
+                        <span class="safety-icon">📜</span>
+                        <div>
+                            <h4>Full Audit Logging</h4>
+                            <p>Every decision, tool use, and action recorded. Complete transparency for compliance and debugging.</p>
+                        </div>
+                    </div>
+                    <div class="safety-item">
+                        <span class="safety-icon">⏪</span>
+                        <div>
+                            <h4>Rollback Capability</h4>
+                            <p>Undo agent actions when needed. Reversible operations wherever possible.</p>
+                        </div>
+                    </div>
+                    <div class="safety-item">
+                        <span class="safety-icon">🔒</span>
+                        <div>
+                            <h4>Scope Isolation</h4>
+                            <p>Agents only access data and systems explicitly granted. Principle of least privilege.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RAG Deep Dive Section -->
+    <section class="rag-section" id="rag-details">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">RAG Technology</span>
+                <h2 class="section-title">RAG: Accuracy Meets Your Knowledge</h2>
+                <p class="section-description">Retrieval-Augmented Generation connects AI to your actual data, dramatically improving accuracy and eliminating hallucinations.</p>
+            </div>
+
+            <div class="rag-explainer">
+                <div class="rag-problem">
+                    <h3>The Problem RAG Solves</h3>
+                    <div class="problem-cards">
+                        <div class="problem-card">
+                            <span class="problem-icon">❌</span>
+                            <h4>Without RAG</h4>
+                            <p>AI relies only on training data. It doesn't know your products, policies, or proprietary information. It may confidently give wrong answers ("hallucinations") because it's guessing.</p>
+                        </div>
+                        <div class="problem-card success">
+                            <span class="problem-icon">✅</span>
+                            <h4>With RAG</h4>
+                            <p>AI retrieves relevant information from your documents before responding. Answers are grounded in actual sources, with citations. No guessing — just facts from your knowledge base.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rag-how-it-works">
+                    <h3>How RAG Works</h3>
+                    <div class="rag-pipeline-detailed">
+                        <div class="pipeline-stage">
+                            <div class="stage-number">1</div>
+                            <div class="stage-content">
+                                <h4>Document Ingestion</h4>
+                                <p>Your documents (PDFs, Word files, web pages, databases) are processed and split into manageable chunks. We preserve document structure and metadata.</p>
+                                <div class="stage-details">
+                                    <span>Supported: PDF, DOCX, HTML, TXT, CSV, JSON, databases</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pipeline-stage">
+                            <div class="stage-number">2</div>
+                            <div class="stage-content">
+                                <h4>Embedding Generation</h4>
+                                <p>Each chunk is converted into a numerical vector (embedding) that captures its semantic meaning. Similar content gets similar vectors, enabling meaning-based search.</p>
+                                <div class="stage-details">
+                                    <span>Local embedding models — your data never leaves your infrastructure</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pipeline-stage">
+                            <div class="stage-number">3</div>
+                            <div class="stage-content">
+                                <h4>Vector Storage</h4>
+                                <p>Embeddings are stored in a vector database optimized for similarity search. This enables finding relevant content in milliseconds, even across millions of documents.</p>
+                                <div class="stage-details">
+                                    <span>ChromaDB, Milvus, pgvector, or other vector stores</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pipeline-stage">
+                            <div class="stage-number">4</div>
+                            <div class="stage-content">
+                                <h4>Query Processing</h4>
+                                <p>When a user asks a question, their query is also converted to an embedding. The system finds the most semantically similar chunks from your knowledge base.</p>
+                                <div class="stage-details">
+                                    <span>Hybrid search combines semantic + keyword matching</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pipeline-stage">
+                            <div class="stage-number">5</div>
+                            <div class="stage-content">
+                                <h4>Context-Augmented Generation</h4>
+                                <p>Retrieved chunks are provided to the AI along with the user's question. The AI generates a response grounded in your actual documents, with source citations.</p>
+                                <div class="stage-details">
+                                    <span>Answers include references to source documents</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rag-accuracy">
+                <h3>Maximizing RAG Accuracy</h3>
+                <p class="accuracy-intro">RAG quality depends on implementation details. Here's how we optimize for accuracy:</p>
+                
+                <div class="accuracy-grid">
+                    <div class="accuracy-card">
+                        <div class="accuracy-icon">✂️</div>
+                        <h4>Intelligent Chunking</h4>
+                        <p>We don't just split on character count. Our chunking respects document structure — paragraphs, sections, tables stay intact. Overlapping chunks ensure no information falls through the cracks.</p>
+                        <div class="accuracy-impact">
+                            <strong>Impact:</strong> 25-40% better retrieval relevance
+                        </div>
+                    </div>
+                    <div class="accuracy-card">
+                        <div class="accuracy-icon">🔍</div>
+                        <h4>Hybrid Search</h4>
+                        <p>Pure semantic search can miss exact matches. We combine vector similarity with keyword search (BM25) for the best of both worlds. Technical terms and proper nouns don't get lost.</p>
+                        <div class="accuracy-impact">
+                            <strong>Impact:</strong> 30% fewer missed relevant documents
+                        </div>
+                    </div>
+                    <div class="accuracy-card">
+                        <div class="accuracy-icon">📊</div>
+                        <h4>Reranking</h4>
+                        <p>Initial retrieval casts a wide net. A second-stage reranker evaluates the top candidates more carefully, ensuring the most relevant chunks rise to the top.</p>
+                        <div class="accuracy-impact">
+                            <strong>Impact:</strong> 20% improvement in answer quality
+                        </div>
+                    </div>
+                    <div class="accuracy-card">
+                        <div class="accuracy-icon">🏷️</div>
+                        <h4>Metadata Filtering</h4>
+                        <p>Not all documents are equally relevant. We use metadata (date, department, document type, permissions) to filter results before semantic search even begins.</p>
+                        <div class="accuracy-impact">
+                            <strong>Impact:</strong> Eliminates irrelevant sources, faster queries
+                        </div>
+                    </div>
+                    <div class="accuracy-card">
+                        <div class="accuracy-icon">🔗</div>
+                        <h4>Parent Document Retrieval</h4>
+                        <p>Small chunks are good for matching, but AI needs context. We retrieve the surrounding content (parent chunks) to give the AI the full picture.</p>
+                        <div class="accuracy-impact">
+                            <strong>Impact:</strong> More complete, contextual answers
+                        </div>
+                    </div>
+                    <div class="accuracy-card">
+                        <div class="accuracy-icon">🔄</div>
+                        <h4>Query Expansion</h4>
+                        <p>User queries are often incomplete. We automatically expand queries with synonyms, related terms, and reformulations to catch relevant documents the original query might miss.</p>
+                        <div class="accuracy-impact">
+                            <strong>Impact:</strong> 35% better recall for ambiguous queries
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rag-metrics">
+                <h3>Measuring RAG Performance</h3>
+                <p class="metrics-intro">We don't just deploy and hope. Our RAG implementations include comprehensive monitoring and continuous improvement.</p>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value">95%+</div>
+                        <div class="metric-label">Retrieval Precision</div>
+                        <p>Retrieved documents are actually relevant to the query</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">90%+</div>
+                        <div class="metric-label">Answer Faithfulness</div>
+                        <p>Responses accurately reflect source documents</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">&lt;500ms</div>
+                        <div class="metric-label">Query Latency</div>
+                        <p>Time from question to retrieved context</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">Near Zero</div>
+                        <div class="metric-label">Hallucination Rate</div>
+                        <p>AI invents information not in sources</p>
+                    </div>
+                </div>
+
+                <div class="metrics-monitoring">
+                    <h4>Continuous Monitoring Includes:</h4>
+                    <div class="monitoring-items">
+                        <div class="monitoring-item">
+                            <span>📈</span>
+                            <p>Retrieval quality scoring on every query</p>
+                        </div>
+                        <div class="monitoring-item">
+                            <span>👎</span>
+                            <p>User feedback tracking (thumbs up/down)</p>
+                        </div>
+                        <div class="monitoring-item">
+                            <span>🔍</span>
+                            <p>Failed query analysis and retraining</p>
+                        </div>
+                        <div class="monitoring-item">
+                            <span>📊</span>
+                            <p>Source coverage gap identification</p>
+                        </div>
+                        <div class="monitoring-item">
+                            <span>🕐</span>
+                            <p>Stale content detection</p>
+                        </div>
+                        <div class="monitoring-item">
+                            <span>📉</span>
+                            <p>Performance regression alerts</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rag-use-cases">
+                <h3>RAG in Action</h3>
+                <div class="rag-cases-grid">
+                    <div class="rag-case">
+                        <h4>🏥 Healthcare</h4>
+                        <p>Medical professionals query clinical guidelines, drug interactions, and research papers. RAG ensures answers cite specific sources for verification.</p>
+                    </div>
+                    <div class="rag-case">
+                        <h4>⚖️ Legal</h4>
+                        <p>Attorneys search case law, contracts, and regulations. RAG retrieves relevant precedents and clauses with exact citations.</p>
+                    </div>
+                    <div class="rag-case">
+                        <h4>🛡️ Insurance</h4>
+                        <p>Agents and adjusters instantly access policy details, coverage terms, and claims procedures. RAG provides accurate answers grounded in actual policy documents.</p>
+                    </div>
+                    <div class="rag-case">
+                        <h4>🛠️ Technical Support</h4>
+                        <p>Support teams query product documentation, troubleshooting guides, and past tickets. RAG provides accurate solutions grounded in official docs.</p>
+                    </div>
+                    <div class="rag-case">
+                        <h4>💼 Enterprise Knowledge</h4>
+                        <p>Employees access policies, procedures, and institutional knowledge. RAG makes the entire organization's knowledge instantly searchable.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Insurance Industry Section -->
+    <section class="insurance-section" id="insurance">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Industry Focus</span>
+                <h2 class="section-title">AI Solutions for Insurance</h2>
+                <p class="section-description">Insurance companies handle massive volumes of documents, complex policy rules, and high-stakes decisions. AI transforms every stage of the insurance lifecycle.</p>
+            </div>
+
+            <div class="insurance-intro">
+                <div class="insurance-stats">
+                    <div class="ins-stat">
+                        <span class="ins-stat-value">70%</span>
+                        <span class="ins-stat-label">Claims auto-processed</span>
+                    </div>
+                    <div class="ins-stat">
+                        <span class="ins-stat-value">45%</span>
+                        <span class="ins-stat-label">Fraud detection improvement</span>
+                    </div>
+                    <div class="ins-stat">
+                        <span class="ins-stat-value">60%</span>
+                        <span class="ins-stat-label">Underwriting time reduction</span>
+                    </div>
+                    <div class="ins-stat">
+                        <span class="ins-stat-value">3x</span>
+                        <span class="ins-stat-label">Agent productivity increase</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="insurance-solutions">
+                <div class="insurance-solution-card">
+                    <div class="solution-header">
+                        <span class="solution-icon">📋</span>
+                        <h3>Claims Processing & Automation</h3>
+                    </div>
+                    <p class="solution-description">Transform claims from a bottleneck into a competitive advantage with intelligent automation that handles routine claims instantly while preparing complex cases for adjusters.</p>
+                    <div class="solution-features">
+                        <div class="feature-item">
+                            <strong>First Notice of Loss (FNOL) Automation</strong>
+                            <p>AI-powered intake via phone, web, or mobile. Natural language understanding captures all claim details, asks clarifying questions, and creates structured claim records automatically.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Document Processing</strong>
+                            <p>Automatically extract data from police reports, medical records, repair estimates, photos, and correspondence. OCR and AI combine to understand any document format.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Coverage Verification</strong>
+                            <p>Instantly match claims against policy terms. AI identifies applicable coverages, deductibles, limits, and exclusions — citing specific policy language.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Damage Assessment</strong>
+                            <p>Analyze photos of vehicle damage, property damage, or medical documentation. AI provides preliminary damage estimates and flags cases needing expert review.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Straight-Through Processing</strong>
+                            <p>Simple, clear-cut claims are approved and paid without human intervention. Configurable rules ensure appropriate oversight for complex cases.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="insurance-solution-card">
+                    <div class="solution-header">
+                        <span class="solution-icon">🔍</span>
+                        <h3>Fraud Detection & Prevention</h3>
+                    </div>
+                    <p class="solution-description">Catch fraud that humans miss while reducing false positives that slow down legitimate claims. AI analyzes patterns across your entire claims history.</p>
+                    <div class="solution-features">
+                        <div class="feature-item">
+                            <strong>Pattern Recognition</strong>
+                            <p>Identify suspicious patterns across claimants, providers, repair shops, and attorneys. Detect organized fraud rings operating across multiple claims.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Anomaly Detection</strong>
+                            <p>Flag claims that deviate from expected patterns — unusual timing, inflated damages, inconsistent narratives, or suspicious documentation.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Network Analysis</strong>
+                            <p>Uncover hidden connections between claimants, witnesses, and service providers that suggest coordinated fraud schemes.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Document Authenticity</strong>
+                            <p>Detect altered photos, fabricated receipts, and suspicious document metadata. Compare against known legitimate documents.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Risk Scoring</strong>
+                            <p>Every claim receives a fraud risk score with explainable factors. SIU teams focus on highest-risk cases with AI-prepared evidence summaries.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="insurance-solution-card">
+                    <div class="solution-header">
+                        <span class="solution-icon">📊</span>
+                        <h3>Underwriting Intelligence</h3>
+                    </div>
+                    <p class="solution-description">Make faster, more accurate underwriting decisions with AI that analyzes applications, assesses risk, and recommends pricing — all grounded in your guidelines.</p>
+                    <div class="solution-features">
+                        <div class="feature-item">
+                            <strong>Application Analysis</strong>
+                            <p>Extract and validate information from applications, supporting documents, and third-party data sources. Identify missing information and inconsistencies.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Risk Assessment</strong>
+                            <p>Evaluate risk factors against your underwriting guidelines. AI provides risk scores with detailed explanations citing specific guideline sections.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Pricing Recommendations</strong>
+                            <p>Suggest premiums based on risk analysis, competitive positioning, and historical loss data. Underwriters see AI reasoning alongside recommendations.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Appetite Matching</strong>
+                            <p>Quickly determine if a submission fits your risk appetite. Decline clearly out-of-appetite risks early, saving underwriter time for viable opportunities.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Guideline Compliance</strong>
+                            <p>Ensure every decision aligns with current underwriting guidelines. AI flags deviations and documents rationale for exceptions.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="insurance-solution-card">
+                    <div class="solution-header">
+                        <span class="solution-icon">💬</span>
+                        <h3>Agent & Customer Support</h3>
+                    </div>
+                    <p class="solution-description">Empower agents with instant access to policy information and give customers self-service options that actually work — all while maintaining compliance.</p>
+                    <div class="solution-features">
+                        <div class="feature-item">
+                            <strong>Policy Q&A</strong>
+                            <p>Agents and customers ask questions in plain language and get accurate answers citing specific policy provisions. "Am I covered if..." questions answered instantly.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Claims Status</strong>
+                            <p>Customers check claim status, submit additional documents, and get updates through conversational AI — 24/7 availability without hold times.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Quote Assistance</strong>
+                            <p>Guide prospects through quoting process, explain coverage options, and capture application information conversationally.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Policy Changes</strong>
+                            <p>Process endorsements, add vehicles, update beneficiaries, and handle routine policy changes without agent intervention.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Agent Copilot</strong>
+                            <p>During calls, AI listens and surfaces relevant policy details, suggests responses, and auto-populates forms — making agents more effective.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="insurance-solution-card">
+                    <div class="solution-header">
+                        <span class="solution-icon">📄</span>
+                        <h3>Policy Administration</h3>
+                    </div>
+                    <p class="solution-description">Automate the document-heavy work of policy administration while ensuring accuracy and regulatory compliance.</p>
+                    <div class="solution-features">
+                        <div class="feature-item">
+                            <strong>Document Generation</strong>
+                            <p>Automatically generate policy documents, endorsements, certificates, and correspondence using approved templates and policy data.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Renewal Processing</strong>
+                            <p>Analyze renewal portfolios, identify retention risks, recommend pricing adjustments, and generate renewal offers at scale.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Compliance Checking</strong>
+                            <p>Validate policy forms against state regulations. Ensure required language is present and prohibited terms are absent.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Data Quality</strong>
+                            <p>Identify and correct data inconsistencies across policy admin systems. Maintain clean, accurate policy records.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="insurance-solution-card">
+                    <div class="solution-header">
+                        <span class="solution-icon">📈</span>
+                        <h3>Analytics & Insights</h3>
+                    </div>
+                    <p class="solution-description">Turn your claims and policy data into actionable insights with AI that can analyze trends, answer ad-hoc questions, and generate reports.</p>
+                    <div class="solution-features">
+                        <div class="feature-item">
+                            <strong>Loss Trend Analysis</strong>
+                            <p>Identify emerging loss patterns before they impact results. AI monitors claims data and alerts you to developing trends.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Natural Language Queries</strong>
+                            <p>"Show me auto claims in Florida with severity over $10K last quarter" — ask questions in plain English and get instant answers.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Report Generation</strong>
+                            <p>Automatically generate board reports, regulatory filings, and management dashboards from your data.</p>
+                        </div>
+                        <div class="feature-item">
+                            <strong>Predictive Modeling</strong>
+                            <p>Forecast claim frequency and severity, predict customer churn, and model portfolio performance under different scenarios.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="insurance-privacy">
+                <div class="privacy-icon">🔒</div>
+                <div class="privacy-content">
+                    <h4>Insurance Data Stays Protected</h4>
+                    <p>Insurance data is highly sensitive — PHI, PII, financial records. Our local AI deployment means your policyholder data never leaves your infrastructure. Full HIPAA, SOC 2, and state privacy regulation compliance. No data sent to external APIs. Complete audit trails for regulatory examinations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Training Section -->
+    <section class="training-section" id="training">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Training Programs</span>
+                <h2 class="section-title">Empowering Your Team</h2>
+                <p class="section-description">We don't just implement solutions — we ensure your team understands and can maintain them. Our comprehensive training programs cover everything from basic concepts to advanced model development.</p>
+            </div>
+
+            <div class="training-grid">
+                <div class="training-card featured">
+                    <div>
+                        <span class="training-level beginner">Foundation</span>
+                        <h3>AI Fundamentals for Enterprise</h3>
+                        <p>A comprehensive introduction to AI concepts, terminology, and capabilities designed for business stakeholders and technical teams new to AI. Understand what AI can and cannot do, how to identify valuable use cases, and how to evaluate AI solutions.</p>
+                        <ul class="training-topics">
+                            <li>Understanding neural networks and language models</li>
+                            <li>Local vs. cloud AI trade-offs</li>
+                            <li>Identifying high-value AI use cases</li>
+                            <li>Evaluating AI vendors and solutions</li>
+                            <li>Data requirements and preparation</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <ul class="training-topics" style="margin-top: 2rem;">
+                            <li>Privacy, security, and compliance considerations</li>
+                            <li>Building an AI strategy roadmap</li>
+                            <li>Change management for AI adoption</li>
+                            <li>Measuring AI ROI and success metrics</li>
+                            <li>Hands-on demos with local AI models</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="training-card">
+                    <span class="training-level intermediate">Intermediate</span>
+                    <h3>Prompt Engineering Mastery</h3>
+                    <p>Learn to write prompts that extract maximum performance from any AI model. Master chain-of-thought reasoning, few-shot learning, and context optimization techniques.</p>
+                    <ul class="training-topics">
+                        <li>Prompt anatomy and best practices</li>
+                        <li>Chain-of-thought techniques</li>
+                        <li>Few-shot and zero-shot learning</li>
+                        <li>Output formatting control</li>
+                        <li>Debugging poor AI responses</li>
+                    </ul>
+                </div>
+
+                <div class="training-card">
+                    <span class="training-level intermediate">Intermediate</span>
+                    <h3>RAG Implementation Workshop</h3>
+                    <p>Hands-on training for implementing Retrieval-Augmented Generation systems. Learn to connect AI models to your knowledge base for accurate, grounded responses.</p>
+                    <ul class="training-topics">
+                        <li>Vector databases and embeddings</li>
+                        <li>Document processing pipelines</li>
+                        <li>Chunking strategies</li>
+                        <li>Search and reranking</li>
+                        <li>Source attribution</li>
+                    </ul>
+                </div>
+
+                <div class="training-card">
+                    <span class="training-level advanced">Advanced</span>
+                    <h3>Model Fine-Tuning Deep Dive</h3>
+                    <p>Advanced training for teams who want to customize and optimize AI models. Learn fine-tuning techniques, dataset preparation, and performance optimization.</p>
+                    <ul class="training-topics">
+                        <li>Training data curation</li>
+                        <li>Fine-tuning methodologies (LoRA, QLoRA)</li>
+                        <li>Hyperparameter optimization</li>
+                        <li>Evaluation and benchmarking</li>
+                        <li>Model deployment and serving</li>
+                    </ul>
+                </div>
+
+                <div class="training-card">
+                    <span class="training-level advanced">Advanced</span>
+                    <h3>PascalGPT Development</h3>
+                    <p>Comprehensive training on using the PascalGPT framework to build custom AI models from scratch. For teams ready to create truly bespoke AI solutions.</p>
+                    <ul class="training-topics">
+                        <li>PascalGPT architecture overview</li>
+                        <li>Tokenizer customization</li>
+                        <li>Model layer configuration</li>
+                        <li>Training pipeline setup</li>
+                        <li>Enterprise integration patterns</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Vectanova Section -->
+    <section class="why-section" id="why">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Why Vectanova</span>
+                <h2 class="section-title">The Vectanova Difference</h2>
+                <p class="section-description">We're not just another AI consulting firm. We're specialists in making local AI work for enterprise environments.</p>
+            </div>
+
+            <div class="why-grid">
+                <div class="why-card">
+                    <div class="why-icon">🔒</div>
+                    <h3>Privacy First</h3>
+                    <p>Your data never leaves your infrastructure. Complete air-gap capability for the most sensitive environments.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">🎯</div>
+                    <h3>Tailored Solutions</h3>
+                    <p>No one-size-fits-all. Every implementation is customized to your specific business requirements and constraints.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">🧪</div>
+                    <h3>Proven Frameworks</h3>
+                    <p>Battle-tested tools developed through years of real-world enterprise AI implementations.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">📚</div>
+                    <h3>Knowledge Transfer</h3>
+                    <p>We don't create dependencies. You'll fully understand and control your AI systems after we're done.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">⚡</div>
+                    <h3>Small Model Experts</h3>
+                    <p>Specialists in maximizing performance from resource-efficient models that run on standard hardware.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">🔧</div>
+                    <h3>Enterprise Integration</h3>
+                    <p>Seamless integration with SQL Server, Oracle, SAP, and other enterprise systems you already use.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">📈</div>
+                    <h3>Continuous Improvement</h3>
+                    <p>Self-learning systems that get better over time without constant manual intervention.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">🤝</div>
+                    <h3>Ongoing Support</h3>
+                    <p>Long-term partnership with training, updates, and assistance as your AI needs evolve.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section" id="contact">
+        <div class="cta-container">
+            <div class="cta-content">
+                <h2>Ready to Transform Your Business with AI?</h2>
+                <p>Let's discuss how Vectanova can implement the right AI solution for your needs — whether local, cloud, or hybrid.</p>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <span class="contact-icon">📧</span>
+                        <div>
+                            <strong>Email</strong>
+                            <a href="mailto:frank.hufty@vectanova.com">frank.hufty@vectanova.com</a>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📞</span>
+                        <div>
+                            <strong>Phone</strong>
+                            <a href="tel:+15714259776">(571) 425-9776</a>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📍</span>
+                        <div>
+                            <strong>Location</strong>
+                            <span>Bradenton, Florida</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="cta-buttons">
+                    <a href="mailto:frank.hufty@vectanova.com" class="btn btn-primary">Get in Touch →</a>
+                    <a href="#frameworks" class="btn btn-secondary">Explore Our Frameworks</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo">
+                        <div class="logo-icon"><span>V</span></div>
+                        <span class="logo-text">Vectanova</span>
+                    </a>
+                    <p>Enterprise AI consulting specializing in local and cloud AI implementations. Custom frameworks, agent coordination, and comprehensive training to transform your business with AI.</p>
+                </div>
+                <div class="footer-column">
+                    <h4>Services</h4>
+                    <ul>
+                        <li><a href="#what-we-do">AI Implementation</a></li>
+                        <li><a href="#frameworks">Custom Frameworks</a></li>
+                        <li><a href="#agents">Agent Systems</a></li>
+                        <li><a href="#training">Training Programs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Frameworks</h4>
+                    <ul>
+                        <li><a href="#frameworks">PascalGPT</a></li>
+                        <li><a href="#frameworks">Self-Learning AI</a></li>
+                        <li><a href="#frameworks">Advanced Prompting</a></li>
+                        <li><a href="#frameworks">RAG Framework</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#why">About Us</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="mailto:frank.hufty@vectanova.com">frank.hufty@vectanova.com</a></li>
+                        <li><a href="tel:+15714259776">(571) 425-9776</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2024 Vectanova LLC. All rights reserved.</p>
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="LinkedIn">in</a>
+                    <a href="#" class="social-link" aria-label="Twitter">𝕏</a>
+                    <a href="#" class="social-link" aria-label="GitHub">⌘</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Neural Network Background Animation
+        const canvas = document.getElementById('neural-canvas');
+        const ctx = canvas.getContext('2d');
+        let nodes = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initNodes();
+        }
+
+        function initNodes() {
+            nodes = [];
+            const nodeCount = Math.floor((canvas.width * canvas.height) / 25000);
+            for (let i = 0; i < nodeCount; i++) {
+                nodes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    radius: Math.random() * 2 + 1
+                });
+            }
+        }
+
+        function drawNetwork() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw connections
+            ctx.strokeStyle = 'rgba(0, 212, 255, 0.1)';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 150) {
+                        ctx.beginPath();
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(nodes[j].x, nodes[j].y);
+                        ctx.globalAlpha = 1 - (distance / 150);
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            // Draw nodes
+            ctx.globalAlpha = 1;
+            for (const node of nodes) {
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 212, 255, 0.5)';
+                ctx.fill();
+                
+                // Update position
+                node.x += node.vx;
+                node.y += node.vy;
+                
+                // Bounce off edges
+                if (node.x < 0 || node.x > canvas.width) node.vx *= -1;
+                if (node.y < 0 || node.y > canvas.height) node.vy *= -1;
+            }
+            
+            animationId = requestAnimationFrame(drawNetwork);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        drawNetwork();
+
+        // Navigation scroll effect
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuClose = document.getElementById('mobile-menu-close');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('active');
+        });
+
+        mobileMenuClose.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+        });
+
+        // Close mobile menu on link click
+        document.querySelectorAll('.mobile-menu-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+            });
+        });
+
+        // Framework tabs
+        const tabs = document.querySelectorAll('.framework-tab');
+        const contents = document.querySelectorAll('.framework-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.dataset.tab;
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(target).classList.add('active');
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
